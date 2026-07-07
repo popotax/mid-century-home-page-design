@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import { Link } from "react-router";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 
 const heroImg =
@@ -23,10 +24,9 @@ export function Hero() {
               fontSize: "2.2rem",
               fontWeight: 400,
               lineHeight: 1.05,
-              fontStyle: "italic",
             }}
           >
-            Timeless Design,
+            <em>Timeless</em> Design,
             <br />
             Warm Spaces
           </h1>
@@ -37,14 +37,14 @@ export function Hero() {
             Curated interiors inspired by clean lines,
             natural materials & iconic mid-century style.
           </p>
-          <a
-            href="#"
-            className="inline-flex items-center gap-3 border border-white/70 rounded-full px-6 py-2.5 text-white hover:bg-white hover:text-[#2c2418] transition-all"
+          <Link
+            to="/shop"
+            className="inline-flex items-center gap-3 bg-[#c67a3c] rounded-full px-6 py-2.5 text-white hover:bg-[#b06a2e] transition-all"
             style={{ fontFamily: "Inter, sans-serif", fontSize: "11px", letterSpacing: "0.15em", fontWeight: 500 }}
           >
-            EXPLORE PROJECTS
+            SHOP THE COLLECTION
             <ArrowRight size={14} />
-          </a>
+          </Link>
         </div>
       </div>
 
@@ -62,10 +62,9 @@ export function Hero() {
               fontSize: "clamp(2.5rem, 5vw, 4.2rem)",
               fontWeight: 400,
               lineHeight: 1.05,
-              fontStyle: "italic",
             }}
           >
-            Timeless Design,
+            <em>Timeless</em> Design,
             <br />
             Warm Spaces
           </h1>
@@ -79,14 +78,23 @@ export function Hero() {
             natural materials & iconic mid-century style.
           </p>
 
-          <a
-            href="#"
-            className="inline-flex items-center gap-3 border border-[#2c2418] rounded-full px-7 py-3 w-fit text-[#2c2418] hover:bg-[#2c2418] hover:text-[#f2ebe3] transition-all"
-            style={{ fontFamily: "Inter, sans-serif", fontSize: "12px", letterSpacing: "0.15em", fontWeight: 500 }}
-          >
-            EXPLORE PROJECTS
-            <ArrowRight size={16} />
-          </a>
+          <div className="flex items-center gap-4">
+            <Link
+              to="/shop"
+              className="inline-flex items-center gap-3 bg-[#c67a3c] rounded-full px-7 py-3 w-fit text-white hover:bg-[#b06a2e] transition-all"
+              style={{ fontFamily: "Inter, sans-serif", fontSize: "12px", letterSpacing: "0.15em", fontWeight: 500 }}
+            >
+              SHOP THE COLLECTION
+              <ArrowRight size={16} />
+            </Link>
+            <Link
+              to="/letters"
+              className="inline-flex items-center gap-3 border border-[#2c2418] rounded-full px-7 py-3 w-fit text-[#2c2418] hover:bg-[#2c2418] hover:text-[#f2ebe3] transition-all"
+              style={{ fontFamily: "Inter, sans-serif", fontSize: "12px", letterSpacing: "0.15em", fontWeight: 500 }}
+            >
+              CUSTOM LETTERS
+            </Link>
+          </div>
         </div>
 
         {/* Right Image */}
@@ -99,13 +107,6 @@ export function Hero() {
             />
           </div>
         </div>
-      </div>
-
-      {/* Decorative dots on the right */}
-      <div className="hidden lg:flex flex-col gap-3 absolute right-8 top-1/2 -translate-y-1/2">
-        <div className="w-3 h-3 rounded-full bg-[#2c2418]" />
-        <div className="w-3 h-3 rounded-full border border-[#2c2418]" />
-        <div className="w-3 h-3 rounded-full border border-[#2c2418]" />
       </div>
     </section>
   );

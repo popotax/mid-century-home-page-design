@@ -1,30 +1,9 @@
 import { useState } from "react";
-import { ShoppingBag, ChevronLeft, ChevronRight, Filter } from "lucide-react";
+import { useSearchParams } from "react-router";
+import { ShoppingBag, Filter } from "lucide-react";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 import { useCart } from "../context/CartContext";
 import { toast } from "sonner";
-
-// Inspirational images for carousel
-const inspirationImages = [
-  {
-    id: 1,
-    url: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=1200&q=80",
-    title: "Mid-Century Living Room",
-    description: "Complete your space with our curated collection",
-  },
-  {
-    id: 2,
-    url: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=1200&q=80",
-    title: "Modern Workspace",
-    description: "Illuminate and personalize your corner",
-  },
-  {
-    id: 3,
-    url: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1200&q=80",
-    title: "Botanical Corner",
-    description: "Bring nature indoors with style",
-  },
-];
 
 // All products from all categories
 const allProducts = [
@@ -181,8 +160,11 @@ const allProducts = [
 const categories = ["All", "Lamps", "Plants", "Letters", "Cool Objects"];
 
 export function ShopPage() {
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [activeCategory, setActiveCategory] = useState("All");
+  const [searchParams] = useSearchParams();
+  const initialCategory = searchParams.get("category");
+  const [activeCategory, setActiveCategory] = useState(
+    initialCategory && categories.includes(initialCategory) ? initialCategory : "All"
+  );
   const { addItem } = useCart();
 
   const handleAddToCart = (product: typeof allProducts[0]) => {
@@ -203,297 +185,137 @@ export function ShopPage() {
       ? allProducts
       : allProducts.filter((p) => p.category === activeCategory);
 
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % inspirationImages.length);
-  };
-
-  const prevSlide = () => {
-    setCurrentSlide(
-      (prev) => (prev - 1 + inspirationImages.length) % inspirationImages.length
-    );
-  };
-
   return (
-    <div className="min-h-screen bg-[#f2ebe3]">
-      {/* Hero Carousel */}
-      <section className="w-full px-6 md:px-12 lg:px-20 pt-12 pb-16 md:pb-20">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-12">
-            <h1
-              className="text-[#2c2418] mb-3"
-              style={{
-                fontFamily: "'Playfair Display', serif",
-                fontSize: "clamp(36px, 5vw, 56px)",
-                fontWeight: 500,
-                fontStyle: "italic",
-                lineHeight: 1.1,
-              }}
+    <>
+      {/* Header */}
+      <section className="px-6 md:px-12 lg:px-16 pb-8">
+        <p
+          className="text-[#c67a3c] tracking-[0.25em] mb-2"
+          style={{ fontFamily: "Inter, sans-serif", fontSize: "12px", fontWeight: 500 }}
+        >
+          THE COLLECTION
+        </p>
+        <h1
+          className="text-[#2c2418] mb-4"
+          style={{
+            fontFamily: "'Playfair Display', serif",
+            fontSize: "clamp(2rem, 4vw, 3.2rem)",
+            fontWeight: 400,
+            lineHeight: 1.1,
+          }}
+        >
+          Complete <em>Your Space</em>
+        </h1>
+        <p
+          className="text-[#5a4d3d] max-w-lg"
+          style={{ fontFamily: "Inter, sans-serif", fontSize: "15px", lineHeight: 1.7, fontWeight: 400 }}
+        >
+          Lamps, planters, custom letters and unique objects — everything you need
+          for a mid-century modern home.
+        </p>
+      </section>
+
+      {/* Filters */}
+      <section className="px-6 md:px-12 lg:px-16 pb-8">
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-2">
+            <Filter size={16} className="text-[#8a7d6b]" />
+            <span
+              className="text-[#8a7d6b] tracking-[0.15em]"
+              style={{ fontFamily: "Inter, sans-serif", fontSize: "11px", fontWeight: 500 }}
             >
-              Complete Your Space
-            </h1>
-            <p
-              className="text-[#8a7d6b] max-w-2xl mx-auto"
-              style={{
-                fontFamily: "Inter, sans-serif",
-                fontSize: "15px",
-                fontWeight: 400,
-                lineHeight: 1.6,
-              }}
-            >
-              Discover how our curated collection of lamps, planters, and decorative letters
-              come together to create the perfect mid-century modern aesthetic
-            </p>
+              FILTER BY CATEGORY
+            </span>
           </div>
+          <span
+            className="text-[#8a7d6b]"
+            style={{ fontFamily: "Inter, sans-serif", fontSize: "12px", fontWeight: 400 }}
+          >
+            {filteredProducts.length} {filteredProducts.length === 1 ? "product" : "products"}
+          </span>
+        </div>
 
-          {/* Carousel */}
-          <div className="relative w-full max-w-5xl mx-auto">
-            <div className="relative aspect-[16/9] md:aspect-[21/9] rounded-3xl overflow-hidden">
-              {inspirationImages.map((img, idx) => (
-                <div
-                  key={img.id}
-                  className={`absolute inset-0 transition-opacity duration-700 ${
-                    idx === currentSlide ? "opacity-100" : "opacity-0"
-                  }`}
-                >
-                  <ImageWithFallback
-                    src={img.url}
-                    alt={img.title}
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#2c2418]/70 via-[#2c2418]/20 to-transparent" />
-                  <div className="absolute bottom-8 left-8 md:bottom-12 md:left-12 text-white max-w-lg">
-                    <h3
-                      className="mb-2"
-                      style={{
-                        fontFamily: "'Playfair Display', serif",
-                        fontSize: "clamp(24px, 3vw, 36px)",
-                        fontWeight: 500,
-                        fontStyle: "italic",
-                      }}
-                    >
-                      {img.title}
-                    </h3>
-                    <p
-                      style={{
-                        fontFamily: "Inter, sans-serif",
-                        fontSize: "14px",
-                        fontWeight: 400,
-                        opacity: 0.95,
-                      }}
-                    >
-                      {img.description}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Carousel Controls */}
+        <div className="flex gap-2 md:gap-3 overflow-x-auto pb-2 md:flex-wrap md:overflow-visible" style={{ scrollbarWidth: "none" }}>
+          {categories.map((cat) => (
             <button
-              onClick={prevSlide}
-              className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center hover:bg-white transition-colors shadow-lg"
+              key={cat}
+              onClick={() => setActiveCategory(cat)}
+              className={`shrink-0 px-4 md:px-5 py-2 md:py-2.5 rounded-full border transition-all ${
+                activeCategory === cat
+                  ? "bg-[#2c2418] text-[#f2ebe3] border-[#2c2418]"
+                  : "border-[#2c241825] text-[#2c2418] hover:border-[#c67a3c] hover:text-[#c67a3c]"
+              }`}
+              style={{ fontFamily: "Inter, sans-serif", fontSize: "12px", fontWeight: 500, letterSpacing: "0.08em" }}
             >
-              <ChevronLeft size={20} className="text-[#2c2418]" />
+              {cat}
             </button>
-            <button
-              onClick={nextSlide}
-              className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center hover:bg-white transition-colors shadow-lg"
-            >
-              <ChevronRight size={20} className="text-[#2c2418]" />
-            </button>
-
-            {/* Dots */}
-            <div className="flex items-center justify-center gap-2 mt-6">
-              {inspirationImages.map((_, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => setCurrentSlide(idx)}
-                  className={`h-2 rounded-full transition-all ${
-                    idx === currentSlide
-                      ? "w-8 bg-[#c67a3c]"
-                      : "w-2 bg-[#2c241840]"
-                  }`}
-                />
-              ))}
-            </div>
-          </div>
+          ))}
         </div>
       </section>
 
-      {/* Products Section */}
-      <section className="w-full px-6 md:px-12 lg:px-20 pb-16 md:pb-24">
-        <div className="max-w-7xl mx-auto">
-          {/* Category Filters */}
-          <div className="flex items-center justify-center gap-3 mb-12 flex-wrap">
-            <div className="flex items-center gap-2 text-[#8a7d6b] mr-2">
-              <Filter size={16} />
-              <span
-                style={{
-                  fontFamily: "Inter, sans-serif",
-                  fontSize: "12px",
-                  fontWeight: 500,
-                  letterSpacing: "0.05em",
-                }}
-              >
-                FILTER
-              </span>
-            </div>
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setActiveCategory(cat)}
-                className={`px-5 py-2 rounded-full border transition-all ${
-                  activeCategory === cat
-                    ? "bg-[#c67a3c] text-white border-[#c67a3c]"
-                    : "bg-white text-[#2c2418] border-[#2c241825] hover:border-[#c67a3c]"
-                }`}
-                style={{
-                  fontFamily: "Inter, sans-serif",
-                  fontSize: "12px",
-                  fontWeight: 500,
-                  letterSpacing: "0.05em",
-                }}
-              >
-                {cat.toUpperCase()}
-              </button>
-            ))}
-          </div>
-
-          {/* Products Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filteredProducts.map((product) => (
-              <div
-                key={product.id}
-                className="group bg-white rounded-2xl overflow-hidden border border-[#2c241810] hover:border-[#c67a3c] transition-all hover:shadow-lg"
-              >
-                <div className="relative aspect-square bg-[#e8ddd1] overflow-hidden">
-                  <ImageWithFallback
-                    src={product.image}
-                    alt={product.name}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <button
-                    onClick={() => handleAddToCart(product)}
-                    className="absolute bottom-4 right-4 w-12 h-12 rounded-full bg-[#2c2418] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all transform translate-y-2 group-hover:translate-y-0 hover:bg-[#c67a3c] hover:scale-110"
-                  >
-                    <ShoppingBag size={18} />
-                  </button>
-                  <div className="absolute top-4 left-4">
-                    <span
-                      className="px-3 py-1 rounded-full bg-white/95 backdrop-blur-sm text-[#2c2418]"
-                      style={{
-                        fontFamily: "Inter, sans-serif",
-                        fontSize: "10px",
-                        fontWeight: 500,
-                        letterSpacing: "0.05em",
-                      }}
-                    >
-                      {product.category.toUpperCase()}
-                    </span>
-                  </div>
+      {/* Products Grid */}
+      <section className="px-6 md:px-12 lg:px-16 pb-16 md:pb-24">
+        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 md:gap-6">
+          {filteredProducts.map((product) => (
+            <div key={product.id} className="group cursor-pointer">
+              <div className="rounded-2xl overflow-hidden aspect-square relative bg-[#e8ddd1] mb-3 md:mb-4">
+                <ImageWithFallback
+                  src={product.image}
+                  alt={product.name}
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <button
+                  onClick={() => handleAddToCart(product)}
+                  aria-label={`Add ${product.name} to cart`}
+                  className="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-[#f2ebe3]/90 text-[#2c2418] flex items-center justify-center transition-all hover:bg-[#c67a3c] hover:text-white md:opacity-0 md:group-hover:opacity-100"
+                >
+                  <ShoppingBag size={16} />
+                </button>
+                <div
+                  className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#f2ebe3]/90"
+                  style={{ fontFamily: "Inter, sans-serif", fontSize: "9px", letterSpacing: "0.1em", fontWeight: 500 }}
+                >
+                  {product.category.toUpperCase()}
                 </div>
-                <div className="p-5">
+              </div>
+              <div className="flex items-start justify-between gap-2">
+                <div>
                   <h3
-                    className="text-[#2c2418] mb-1"
-                    style={{
-                      fontFamily: "'Playfair Display', serif",
-                      fontSize: "17px",
-                      fontWeight: 500,
-                    }}
+                    className="text-[#2c2418] mb-0.5 group-hover:text-[#c67a3c] transition-colors"
+                    style={{ fontFamily: "'Playfair Display', serif", fontSize: "16px", fontWeight: 500 }}
                   >
                     {product.name}
                   </h3>
                   <p
-                    className="text-[#8a7d6b] mb-3"
-                    style={{
-                      fontFamily: "Inter, sans-serif",
-                      fontSize: "12px",
-                      fontWeight: 400,
-                    }}
+                    className="text-[#8a7d6b]"
+                    style={{ fontFamily: "Inter, sans-serif", fontSize: "12px", fontWeight: 400 }}
                   >
                     {product.style}
                   </p>
-                  <div className="flex items-center justify-between">
-                    <span
-                      className="text-[#c67a3c]"
-                      style={{
-                        fontFamily: "Inter, sans-serif",
-                        fontSize: "16px",
-                        fontWeight: 600,
-                      }}
-                    >
-                      {product.price}
-                    </span>
-                  </div>
                 </div>
+                <span
+                  className="text-[#c67a3c] shrink-0"
+                  style={{ fontFamily: "Inter, sans-serif", fontSize: "14px", fontWeight: 500 }}
+                >
+                  {product.price}
+                </span>
               </div>
-            ))}
-          </div>
-
-          {/* Empty State */}
-          {filteredProducts.length === 0 && (
-            <div className="text-center py-16">
-              <p
-                className="text-[#8a7d6b]"
-                style={{
-                  fontFamily: "Inter, sans-serif",
-                  fontSize: "14px",
-                  fontWeight: 400,
-                }}
-              >
-                No products found in this category
-              </p>
             </div>
-          )}
+          ))}
         </div>
-      </section>
 
-      {/* CTA Section */}
-      <section className="w-full px-6 md:px-12 lg:px-20 pb-20">
-        <div className="max-w-7xl mx-auto">
-          <div className="relative bg-[#c67a3c] rounded-3xl overflow-hidden p-10 md:p-16">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-[#2c2418] rounded-full opacity-5 transform translate-x-32 -translate-y-32" />
-            <div className="absolute bottom-0 left-0 w-48 h-48 bg-white rounded-full opacity-10 transform -translate-x-24 translate-y-24" />
-            <div className="relative z-10 text-center max-w-2xl mx-auto">
-              <h2
-                className="text-white mb-4"
-                style={{
-                  fontFamily: "'Playfair Display', serif",
-                  fontSize: "clamp(28px, 4vw, 42px)",
-                  fontWeight: 500,
-                  fontStyle: "italic",
-                  lineHeight: 1.2,
-                }}
-              >
-                Need Design Inspiration?
-              </h2>
-              <p
-                className="text-white/90 mb-8"
-                style={{
-                  fontFamily: "Inter, sans-serif",
-                  fontSize: "15px",
-                  fontWeight: 400,
-                  lineHeight: 1.6,
-                }}
-              >
-                Explore our lookbook featuring curated combinations of lamps, plants, and letters
-                to help you create the perfect mid-century modern space
-              </p>
-              <button
-                className="bg-[#2c2418] text-[#f2ebe3] px-8 py-3 rounded-full hover:bg-[#3d3426] transition-colors"
-                style={{
-                  fontFamily: "Inter, sans-serif",
-                  fontSize: "12px",
-                  fontWeight: 500,
-                  letterSpacing: "0.15em",
-                }}
-              >
-                VIEW LOOKBOOK
-              </button>
-            </div>
+        {/* Empty State */}
+        {filteredProducts.length === 0 && (
+          <div className="text-center py-16">
+            <p
+              className="text-[#8a7d6b]"
+              style={{ fontFamily: "Inter, sans-serif", fontSize: "14px", fontWeight: 400 }}
+            >
+              No products found in this category
+            </p>
           </div>
-        </div>
+        )}
       </section>
-    </div>
+    </>
   );
 }

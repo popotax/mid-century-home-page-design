@@ -1,6 +1,6 @@
 import { Hero } from "./Hero";
 import { Categories } from "./Categories";
-import { LampsSection } from "./LampsSection";
+import { LettersShowcase } from "./LettersShowcase";
 import { BestSellers } from "./BestSellers";
 import { Philosophy } from "./Philosophy";
 
@@ -17,10 +17,8 @@ export function HomePage() {
     <>
       <Hero />
       <Categories />
-      <Divider />
+      <LettersShowcase />
       <BestSellers />
-      <Divider />
-      <LampsSection />
       <Divider />
       <Philosophy />
     </>

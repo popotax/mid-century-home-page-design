@@ -45,13 +45,12 @@ export function Philosophy() {
               fontFamily: "'Playfair Display', serif",
               fontSize: "clamp(1.6rem, 3vw, 2.5rem)",
               fontWeight: 400,
-              fontStyle: "italic",
               lineHeight: 1.15,
             }}
           >
             Where Form Meets
             <br />
-            Function
+            <em>Function</em>
           </h2>
           <p
             className="text-[#5a4d3d] mb-8 md:mb-10 max-w-md"

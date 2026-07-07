@@ -1,39 +1,42 @@
 import { useRef } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { Link } from "react-router";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 
 const products = [
   {
     id: 1,
-    name: "Eames Lounge Chair",
-    category: "Seating",
-    price: "$1,250",
+    name: "Arco Pendant",
+    category: "Lamps",
+    price: "$289",
+    to: "/lamps",
     image:
-      "https://images.unsplash.com/photo-1693904456872-af57325d0dbd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtaWQlMjBjZW50dXJ5JTIwbG91bmdlJTIwY2hhaXIlMjBsZWF0aGVyfGVufDF8fHx8MTc3MzU5NzQ2N3ww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
+      "https://images.unsplash.com/photo-1758192261282-23491648a886?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtaWQlMjBjZW50dXJ5JTIwcGVuZGFudCUyMGxhbXAlMjBvcmFuZ2V8ZW58MXx8fHwxNzczNTk3NDY1fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
   },
   {
     id: 2,
-    name: "Teak Sofa",
-    category: "Living Room",
-    price: "$2,100",
+    name: "Custom Letters",
+    category: "Letters",
+    price: "From $8",
+    to: "/letters",
     image:
-      "https://images.unsplash.com/photo-1693938379190-e10a17fcd489?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtaWQlMjBjZW50dXJ5JTIwbW9kZXJuJTIwc29mYSUyMHRlYWt8ZW58MXx8fHwxNzczNTk3NDY3fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
+      "https://images.unsplash.com/photo-1585265188760-d9f87fe9f469?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHwzRCUyMHByaW50ZWQlMjBsZXR0ZXJzJTIwZGVjb3JhdGl2ZSUyMHR5cG9ncmFwaHklMjBob21lfGVufDF8fHx8MTc3MzY5MDUxMnww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
   },
   {
     id: 3,
-    name: "Ceramic Vase Set",
-    category: "Decor",
-    price: "$85",
-    image:
-      "https://images.unsplash.com/photo-1673436765927-2c94b9705f5b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtaWQlMjBjZW50dXJ5JTIwY2VyYW1pYyUyMHZhc2UlMjBwb3R0ZXJ5fGVufDF8fHx8MTc3MzU5NzQ2OHww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
+    name: "Terracotta Planter",
+    category: "Plants",
+    price: "$45",
+    to: "/plants",
+    image: "https://images.unsplash.com/photo-1485955900006-10f4d324d411?w=800&q=80",
   },
   {
     id: 4,
-    name: "Brass Globe Pendant",
-    category: "Lighting",
-    price: "$345",
-    image:
-      "https://images.unsplash.com/photo-1765126832965-53bc1ab67cf9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBicmFzcyUyMGdsb2JlJTIwcGVuZGFudCUyMGxpZ2h0fGVufDF8fHx8MTc3MzU5NzQ3NHww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
+    name: "Geometric Mirror",
+    category: "Cool Objects",
+    price: "$179",
+    to: "/shop?category=Cool Objects",
+    image: "https://images.unsplash.com/photo-1760047578358-bffbd05b3390?w=800&q=80",
   },
 ];
 
@@ -64,11 +67,10 @@ export function BestSellers() {
               fontFamily: "'Playfair Display', serif",
               fontSize: "clamp(1.6rem, 3.5vw, 3rem)",
               fontWeight: 400,
-              fontStyle: "italic",
               lineHeight: 1.1,
             }}
           >
-            Best Sellers
+            Best <em>Sellers</em>
           </h2>
         </div>
 
@@ -89,14 +91,14 @@ export function BestSellers() {
         </div>
 
         {/* Desktop link */}
-        <a
-          href="#"
+        <Link
+          to="/shop"
           className="hidden md:inline-flex items-center gap-2 text-[#2c2418] border-b border-[#2c2418] pb-1 hover:text-[#c67a3c] hover:border-[#c67a3c] transition-colors"
           style={{ fontFamily: "Inter, sans-serif", fontSize: "12px", letterSpacing: "0.15em", fontWeight: 500 }}
         >
           SHOP ALL
           <ArrowRight size={14} />
-        </a>
+        </Link>
       </div>
 
       {/* Mobile: horizontal scroll */}
@@ -106,7 +108,7 @@ export function BestSellers() {
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       >
         {products.map((product) => (
-          <div key={product.id} className="snap-start shrink-0 w-[220px] cursor-pointer">
+          <Link key={product.id} to={product.to} className="snap-start shrink-0 w-[220px] cursor-pointer block">
             <div className="rounded-2xl overflow-hidden aspect-square relative bg-[#e8ddd1] mb-3">
               <ImageWithFallback
                 src={product.image}
@@ -134,14 +136,14 @@ export function BestSellers() {
                 {product.price}
               </span>
             </div>
-          </div>
+          </Link>
         ))}
       </div>
 
       {/* Desktop: grid */}
       <div className="hidden md:grid grid-cols-2 lg:grid-cols-4 gap-6">
         {products.map((product) => (
-          <div key={product.id} className="group cursor-pointer">
+          <Link key={product.id} to={product.to} className="group cursor-pointer block">
             <div className="rounded-2xl overflow-hidden aspect-square relative bg-[#e8ddd1] mb-4">
               <ImageWithFallback
                 src={product.image}
@@ -171,20 +173,20 @@ export function BestSellers() {
                 {product.price}
               </span>
             </div>
-          </div>
+          </Link>
         ))}
       </div>
 
       {/* Mobile: shop all link */}
       <div className="mt-5 md:hidden">
-        <a
-          href="#"
+        <Link
+          to="/shop"
           className="inline-flex items-center gap-2 text-[#2c2418] border-b border-[#2c2418] pb-1"
           style={{ fontFamily: "Inter, sans-serif", fontSize: "12px", letterSpacing: "0.15em", fontWeight: 500 }}
         >
           SHOP ALL
           <ArrowRight size={14} />
-        </a>
+        </Link>
       </div>
     </section>
   );
