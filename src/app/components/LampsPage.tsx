@@ -1,7 +1,9 @@
 import { useState, useRef } from "react";
+import { Link } from "react-router";
 import { ShoppingBag, Filter, ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 import { useCart } from "../context/CartContext";
+import { products, formatPrice, Product } from "../data/products";
 import { toast } from "sonner";
 
 const heroImg =
@@ -9,84 +11,7 @@ const heroImg =
 
 const categories = ["All", "Pendant", "Floor", "Table", "Desk", "Wall", "Chandelier"];
 
-const allLamps = [
-  {
-    id: 1,
-    name: "Arco Pendant",
-    style: "Pendant",
-    price: "$289",
-    image:
-      "https://images.unsplash.com/photo-1758192261282-23491648a886?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtaWQlMjBjZW50dXJ5JTIwcGVuZGFudCUyMGxhbXAlMjBvcmFuZ2V8ZW58MXx8fHwxNzczNTk3NDY1fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-    tag: "Best Seller",
-  },
-  {
-    id: 2,
-    name: "Oslo Desk Lamp",
-    style: "Desk",
-    price: "$195",
-    image:
-      "https://images.unsplash.com/photo-1743300873240-7c17e2f2fef5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtaWQlMjBjZW50dXJ5JTIwZGVzayUyMGxhbXAlMjBicmFzc3xlbnwxfHx8fDE3NzM1OTc0NjR8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-  },
-  {
-    id: 3,
-    name: "Nora Floor Lamp",
-    style: "Floor",
-    price: "$425",
-    image:
-      "https://images.unsplash.com/photo-1685414639893-eea959b892e7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtaWQlMjBjZW50dXJ5JTIwZmxvb3IlMjBsYW1wJTIwdHJpcG9kfGVufDF8fHx8MTc3MzU5NzQ2NXww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-    tag: "New Arrival",
-  },
-  {
-    id: 4,
-    name: "Milo Table Lamp",
-    style: "Table",
-    price: "$165",
-    image:
-      "https://images.unsplash.com/photo-1763525398198-d154a309f356?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtaWQlMjBjZW50dXJ5JTIwdGFibGUlMjBsYW1wJTIwY2VyYW1pY3xlbnwxfHx8fDE3NzM1OTc0NjZ8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-  },
-  {
-    id: 5,
-    name: "Brass Wall Sconce",
-    style: "Wall",
-    price: "$135",
-    image:
-      "https://images.unsplash.com/photo-1643376451524-4715c043be40?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtaWQlMjBjZW50dXJ5JTIwd2FsbCUyMHNjb25jZSUyMGJyYXNzJTIwbGlnaHR8ZW58MXx8fHwxNzczNTk3NDY2fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-  },
-  {
-    id: 6,
-    name: "Sputnik Chandelier",
-    style: "Chandelier",
-    price: "$589",
-    image:
-      "https://images.unsplash.com/photo-1765282947675-2dd83fb46ebd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxzcHV0bmlrJTIwY2hhbmRlbGllciUyMG1pZCUyMGNlbnR1cnl8ZW58MXx8fHwxNzczNTk3NDY5fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-    tag: "Iconic",
-  },
-  {
-    id: 7,
-    name: "Elba Arc Lamp",
-    style: "Floor",
-    price: "$375",
-    image:
-      "https://images.unsplash.com/photo-1599743732647-9d7747f05413?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx2aW50YWdlJTIwYnJhc3MlMjBhcmMlMjBmbG9vciUyMGxhbXAlMjByZXRyb3xlbnwxfHx8fDE3NzM2NzAyMDl8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-  },
-  {
-    id: 8,
-    name: "Luna Mushroom Lamp",
-    style: "Table",
-    price: "$210",
-    image:
-      "https://images.unsplash.com/photo-1751564360676-0482a3f32941?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtaWQlMjBjZW50dXJ5JTIwbXVzaHJvb20lMjB0YWJsZSUyMGxhbXAlMjB3aGl0ZXxlbnwxfHx8fDE3NzM2NzAyMDl8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-    tag: "New Arrival",
-  },
-  {
-    id: 9,
-    name: "Birch Pendant",
-    style: "Pendant",
-    price: "$245",
-    image:
-      "https://images.unsplash.com/photo-1767692965523-094a310db890?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxzY2FuZGluYXZpYW4lMjB3b29kZW4lMjBwZW5kYW50JTIwbGlnaHQlMjBtaW5pbWFsfGVufDF8fHx8MTc3MzY3MDIxMHww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-  },
-];
+const allLamps = products.filter((p) => p.category === "Lamps");
 
 export function LampsPage() {
   const [activeFilter, setActiveFilter] = useState("All");
@@ -104,13 +29,13 @@ export function LampsPage() {
     }
   };
 
-  const handleAddToCart = (lamp: typeof allLamps[0]) => {
+  const handleAddToCart = (lamp: Product) => {
     addItem({
-      id: `lamp-${lamp.id}`,
+      id: `product-${lamp.id}`,
       name: lamp.name,
-      price: parseFloat(lamp.price.replace("$", "")),
+      price: lamp.price,
       image: lamp.image,
-      category: `${lamp.style} Lamp`,
+      category: lamp.category,
     });
     toast.success("Added to cart", {
       description: `${lamp.name} has been added to your cart`,
@@ -291,7 +216,7 @@ export function LampsPage() {
             style={{ scrollbarWidth: "none" }}
           >
             {filtered.map((lamp) => (
-              <div key={lamp.id} className="snap-start shrink-0 w-[220px] cursor-pointer">
+              <Link key={lamp.id} to={`/product/${lamp.id}`} className="snap-start shrink-0 w-[220px] cursor-pointer block">
                 <div className="rounded-2xl overflow-hidden aspect-[4/5] relative bg-[#e8ddd1] mb-3">
                   <ImageWithFallback src={lamp.image} alt={lamp.name} className="w-full h-full object-cover" />
                   {lamp.tag && (
@@ -322,10 +247,10 @@ export function LampsPage() {
                     className="text-[#c67a3c]"
                     style={{ fontFamily: "Inter, sans-serif", fontSize: "13px", fontWeight: 500 }}
                   >
-                    {lamp.price}
+                    {formatPrice(lamp.price)}
                   </span>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
@@ -333,14 +258,14 @@ export function LampsPage() {
         {/* Desktop: grid */}
         <div className="hidden md:grid grid-cols-2 lg:grid-cols-3 gap-6">
           {filtered.map((lamp) => (
-            <div key={lamp.id} className="group cursor-pointer">
+            <Link key={lamp.id} to={`/product/${lamp.id}`} className="group cursor-pointer block">
               <div className="rounded-2xl overflow-hidden aspect-[4/5] relative bg-[#e8ddd1] mb-4">
                 <ImageWithFallback
                   src={lamp.image}
                   alt={lamp.name}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
-                <button className="absolute top-4 right-4 w-10 h-10 rounded-full bg-[#f2ebe3]/90 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-[#c67a3c] hover:text-white" onClick={() => handleAddToCart(lamp)}>
+                <button aria-label={`Add ${lamp.name} to cart`} className="absolute top-4 right-4 w-10 h-10 rounded-full bg-[#f2ebe3]/90 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-[#c67a3c] hover:text-white" onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleAddToCart(lamp); }}>
                   <ShoppingBag size={16} />
                 </button>
                 {lamp.tag && (
@@ -377,10 +302,10 @@ export function LampsPage() {
                   className="text-[#c67a3c]"
                   style={{ fontFamily: "Inter, sans-serif", fontSize: "16px", fontWeight: 500 }}
                 >
-                  {lamp.price}
+                  {formatPrice(lamp.price)}
                 </span>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
 

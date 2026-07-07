@@ -1,92 +1,12 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import { ShoppingCart, Sparkles, TrendingUp } from "lucide-react";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 import { useCart } from "../context/CartContext";
+import { products, Product } from "../data/products";
 import { toast } from "sonner";
 
-const newProducts = [
-  {
-    id: "new-1",
-    name: "Atomic Starburst Clock",
-    price: 189,
-    image: "https://images.unsplash.com/photo-1509043759401-136742328bb3?w=600&q=80",
-    category: "Cool Objects",
-    badge: "NEW",
-    description: "Iconic mid-century wall clock with brass starburst design",
-  },
-  {
-    id: "new-2",
-    name: "Sculptural Ceramic Vase Set",
-    price: 145,
-    image: "https://images.unsplash.com/photo-1578500494198-246f612d3b3d?w=600&q=80",
-    category: "Plants",
-    badge: "NEW",
-    description: "Hand-crafted terracotta vases in organic shapes",
-  },
-  {
-    id: "new-3",
-    name: "Walnut Tripod Floor Lamp",
-    price: 299,
-    image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=600&q=80",
-    category: "Lamps",
-    badge: "NEW",
-    description: "Solid walnut legs with brass accents and linen shade",
-  },
-  {
-    id: "new-4",
-    name: "Geometric Wall Planter",
-    price: 78,
-    image: "https://images.unsplash.com/photo-1501004318641-b39e6451bec6?w=600&q=80",
-    category: "Plants",
-    badge: "NEW",
-    description: "Powder-coated steel in terracotta finish",
-  },
-  {
-    id: "new-5",
-    name: "Retro Record Player",
-    price: 425,
-    image: "https://images.unsplash.com/photo-1603048588665-791ca8aea617?w=600&q=80",
-    category: "Cool Objects",
-    badge: "NEW",
-    description: "Bluetooth-enabled turntable with authentic vintage styling",
-  },
-  {
-    id: "new-6",
-    name: "Mushroom Table Lamp",
-    price: 165,
-    image: "https://images.unsplash.com/photo-1524484485831-a92ffc0de03f?w=600&q=80",
-    category: "Lamps",
-    badge: "NEW",
-    description: "Opal glass shade with warm ambient lighting",
-  },
-  {
-    id: "new-7",
-    name: "Monstera Statement Plant",
-    price: 95,
-    image: "https://images.unsplash.com/photo-1614594975525-e45190c55d0b?w=600&q=80",
-    category: "Plants",
-    badge: "NEW",
-    description: "Large potted Monstera in ceramic planter",
-  },
-  {
-    id: "new-8",
-    name: "Brass Bar Cart",
-    price: 389,
-    image: "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?w=600&q=80",
-    category: "Cool Objects",
-    badge: "NEW",
-    description: "Two-tier rolling cart with smoked glass shelves",
-  },
-  {
-    id: "new-9",
-    name: "Arc Floor Lamp - Gold",
-    price: 449,
-    image: "https://images.unsplash.com/photo-1550985616-10810253b84d?w=600&q=80",
-    category: "Lamps",
-    badge: "NEW",
-    description: "Adjustable arc with marble base",
-  },
-];
+const newProducts = products.filter((p) => p.isNew);
 
 export function NewArrivalsPage() {
   const { addItem } = useCart();
@@ -95,9 +15,9 @@ export function NewArrivalsPage() {
   const filteredProducts =
     filter === "all" ? newProducts : newProducts.filter((p) => p.category === filter);
 
-  const handleAddToCart = (product: typeof newProducts[0]) => {
+  const handleAddToCart = (product: Product) => {
     addItem({
-      id: product.id,
+      id: `product-${product.id}`,
       name: product.name,
       price: product.price,
       image: product.image,
@@ -230,9 +150,10 @@ export function NewArrivalsPage() {
         <div className="max-w-7xl mx-auto">
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredProducts.map((product) => (
-              <div
+              <Link
                 key={product.id}
-                className="group bg-white rounded-2xl overflow-hidden border border-[#2c241810] hover:border-[#c67a3c] transition-all hover:shadow-lg"
+                to={`/product/${product.id}`}
+                className="group bg-white rounded-2xl overflow-hidden border border-[#2c241810] hover:border-[#c67a3c] transition-all hover:shadow-lg block"
               >
                 <div className="relative aspect-square overflow-hidden">
                   <ImageWithFallback
@@ -250,7 +171,7 @@ export function NewArrivalsPage() {
                         letterSpacing: "0.1em",
                       }}
                     >
-                      {product.badge}
+                      NEW
                     </span>
                   </div>
                 </div>
@@ -300,7 +221,7 @@ export function NewArrivalsPage() {
                       ${product.price}
                     </span>
                     <button
-                      onClick={() => handleAddToCart(product)}
+                      onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleAddToCart(product); }}
                       className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#2c2418] text-white hover:bg-[#c67a3c] transition-colors"
                       style={{
                         fontFamily: "Inter, sans-serif",
@@ -314,7 +235,7 @@ export function NewArrivalsPage() {
                     </button>
                   </div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>

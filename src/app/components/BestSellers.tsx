@@ -9,7 +9,7 @@ const products = [
     name: "Arco Pendant",
     category: "Lamps",
     price: "$289",
-    to: "/lamps",
+    to: "/product/1",
     image:
       "https://images.unsplash.com/photo-1758192261282-23491648a886?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtaWQlMjBjZW50dXJ5JTIwcGVuZGFudCUyMGxhbXAlMjBvcmFuZ2V8ZW58MXx8fHwxNzczNTk3NDY1fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
   },
@@ -27,7 +27,7 @@ const products = [
     name: "Terracotta Planter",
     category: "Plants",
     price: "$45",
-    to: "/plants",
+    to: "/product/10",
     image: "https://images.unsplash.com/photo-1485955900006-10f4d324d411?w=800&q=80",
   },
   {
@@ -35,7 +35,7 @@ const products = [
     name: "Geometric Mirror",
     category: "Cool Objects",
     price: "$179",
-    to: "/shop?category=Cool Objects",
+    to: "/product/26",
     image: "https://images.unsplash.com/photo-1760047578358-bffbd05b3390?w=800&q=80",
   },
 ];

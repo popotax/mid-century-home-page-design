@@ -1,7 +1,9 @@
 import { useState, useRef } from "react";
+import { Link } from "react-router";
 import { ShoppingBag, Filter, ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 import { useCart } from "../context/CartContext";
+import { products, formatPrice, Product } from "../data/products";
 import { toast } from "sonner";
 
 const heroImg =
@@ -9,84 +11,7 @@ const heroImg =
 
 const categories = ["All", "Planters", "Stands", "Shelves", "Hanging", "Pots"];
 
-const allPlantItems = [
-  {
-    id: 1,
-    name: "Terracotta Planter",
-    style: "Planters",
-    price: "$45",
-    image:
-      "https://images.unsplash.com/photo-1643233963072-b38c7ff3e512?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtaWQlMjBjZW50dXJ5JTIwbW9kZXJuJTIwY2VyYW1pYyUyMHBsYW50ZXIlMjB0ZXJyYWNvdHRhJTIwd2FybXxlbnwxfHx8fDE3NzM2OTE0NTl8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-    tag: "Best Seller",
-  },
-  {
-    id: 2,
-    name: "Brass Tripod Stand",
-    style: "Stands",
-    price: "$125",
-    image:
-      "https://images.unsplash.com/photo-1699330227262-5aa35b37e3bc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx2aW50YWdlJTIwYnJhc3MlMjBwbGFudCUyMHN0YW5kJTIwdHJpcG9kJTIwcmV0cm98ZW58MXx8fHwxNzczNjkxNDU5fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-  },
-  {
-    id: 3,
-    name: "Walnut Plant Shelf",
-    style: "Shelves",
-    price: "$185",
-    image:
-      "https://images.unsplash.com/photo-1708464679987-db85ae0f60d3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtaWQlMjBjZW50dXJ5JTIwd29vZGVuJTIwcGxhbnQlMjBzaGVsZiUyMGludGVyaW9yfGVufDF8fHx8MTc3MzY5MTQ2MHww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-    tag: "New Arrival",
-  },
-  {
-    id: 4,
-    name: "Macramé Hanger",
-    style: "Hanging",
-    price: "$35",
-    image:
-      "https://images.unsplash.com/photo-1714859100403-9ce3d12bdac5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxoYW5naW5nJTIwbWFjcmFtZSUyMHBsYW50ZXIlMjBib2hvJTIwdmludGFnZXxlbnwxfHx8fDE3NzM2OTE0NjB8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-  },
-  {
-    id: 5,
-    name: "Ceramic Pot Set",
-    style: "Pots",
-    price: "$68",
-    image:
-      "https://images.unsplash.com/photo-1740478949621-b30767fea89e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjZXJhbWljJTIwcG90dGVyeSUyMHBsYW50ZXIlMjBiZWlnZSUyMG1pbmltYWxpc3R8ZW58MXx8fHwxNzczNjkxNDYxfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-  },
-  {
-    id: 6,
-    name: "Wall Mounted Shelf",
-    style: "Shelves",
-    price: "$95",
-    image:
-      "https://images.unsplash.com/photo-1573584355722-20b870da775f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtaWQlMjBjZW50dXJ5JTIwd2FsbCUyMG1vdW50ZWQlMjBwbGFudCUyMHNoZWxmfGVufDF8fHx8MTc3MzY5MTQ2MXww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-    tag: "Iconic",
-  },
-  {
-    id: 7,
-    name: "Terra Collection",
-    style: "Pots",
-    price: "$52",
-    image:
-      "https://images.unsplash.com/photo-1758187248411-0851bc2285ec?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx2aW50YWdlJTIwdGVycmFjb3R0YSUyMHBvdCUyMHBsYW50ZXIlMjBjb2xsZWN0aW9ufGVufDF8fHx8MTc3MzY5MTQ2Mnww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-  },
-  {
-    id: 8,
-    name: "Oak Plant Stand",
-    style: "Stands",
-    price: "$145",
-    image:
-      "https://images.unsplash.com/photo-1747642547030-c9f73b27ff2c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx3b29kZW4lMjBwbGFudCUyMHN0YW5kJTIwbGVncyUyMG1vZGVybnxlbnwxfHx8fDE3NzM2OTE0NjV8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-    tag: "New Arrival",
-  },
-  {
-    id: 9,
-    name: "Stoneware Planter",
-    style: "Planters",
-    price: "$58",
-    image:
-      "https://images.unsplash.com/photo-1643233963072-b38c7ff3e512?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtaWQlMjBjZW50dXJ5JTIwbW9kZXJuJTIwY2VyYW1pYyUyMHBsYW50ZXIlMjB0ZXJyYWNvdHRhJTIwd2FybXxlbnwxfHx8fDE3NzM2OTE0NTl8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-  },
-];
+const allPlantItems = products.filter((p) => p.category === "Plants");
 
 export function PlantsPage() {
   const [activeFilter, setActiveFilter] = useState("All");
@@ -104,13 +29,13 @@ export function PlantsPage() {
     }
   };
 
-  const handleAddToCart = (item: typeof allPlantItems[0]) => {
+  const handleAddToCart = (item: Product) => {
     addItem({
-      id: `plant-${item.id}`,
+      id: `product-${item.id}`,
       name: item.name,
-      price: parseFloat(item.price.replace("$", "")),
+      price: item.price,
       image: item.image,
-      category: item.style,
+      category: item.category,
     });
     toast.success("Added to cart", {
       description: `${item.name} has been added to your cart`,
@@ -290,7 +215,7 @@ export function PlantsPage() {
             style={{ scrollbarWidth: "none" }}
           >
             {filtered.map((item) => (
-              <div key={item.id} className="snap-start shrink-0 w-[220px] cursor-pointer">
+              <Link key={item.id} to={`/product/${item.id}`} className="snap-start shrink-0 w-[220px] cursor-pointer block">
                 <div className="rounded-2xl overflow-hidden aspect-[4/5] relative bg-[#e8ddd1] mb-3">
                   <ImageWithFallback src={item.image} alt={item.name} className="w-full h-full object-cover" />
                   {item.tag && (
@@ -321,10 +246,10 @@ export function PlantsPage() {
                     className="text-[#c67a3c]"
                     style={{ fontFamily: "Inter, sans-serif", fontSize: "13px", fontWeight: 500 }}
                   >
-                    {item.price}
+                    {formatPrice(item.price)}
                   </span>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
@@ -332,14 +257,14 @@ export function PlantsPage() {
         {/* Desktop: grid */}
         <div className="hidden md:grid grid-cols-2 lg:grid-cols-3 gap-6">
           {filtered.map((item) => (
-            <div key={item.id} className="group cursor-pointer">
+            <Link key={item.id} to={`/product/${item.id}`} className="group cursor-pointer block">
               <div className="rounded-2xl overflow-hidden aspect-[4/5] relative bg-[#e8ddd1] mb-4">
                 <ImageWithFallback
                   src={item.image}
                   alt={item.name}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
-                <button className="absolute top-4 right-4 w-10 h-10 rounded-full bg-[#f2ebe3]/90 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-[#c67a3c] hover:text-white" onClick={() => handleAddToCart(item)}>
+                <button aria-label={`Add ${item.name} to cart`} className="absolute top-4 right-4 w-10 h-10 rounded-full bg-[#f2ebe3]/90 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-[#c67a3c] hover:text-white" onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleAddToCart(item); }}>
                   <ShoppingBag size={16} />
                 </button>
                 {item.tag && (
@@ -376,10 +301,10 @@ export function PlantsPage() {
                   className="text-[#c67a3c]"
                   style={{ fontFamily: "Inter, sans-serif", fontSize: "16px", fontWeight: 500 }}
                 >
-                  {item.price}
+                  {formatPrice(item.price)}
                 </span>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
 
