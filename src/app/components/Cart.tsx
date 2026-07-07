@@ -1,4 +1,5 @@
 import { X, Plus, Minus, Trash2, ShoppingBag } from "lucide-react";
+import { useNavigate } from "react-router";
 import {
   Drawer,
   DrawerContent,
@@ -16,6 +17,12 @@ interface CartProps {
 
 export function Cart({ open, onClose }: CartProps) {
   const { items, updateQuantity, removeItem, totalPrice, clearCart } = useCart();
+  const navigate = useNavigate();
+
+  const goToCheckout = () => {
+    onClose();
+    navigate("/checkout");
+  };
 
   return (
     <Drawer open={open} onOpenChange={onClose} direction="right">
@@ -172,7 +179,8 @@ export function Cart({ open, onClose }: CartProps) {
                 Shipping and taxes calculated at checkout
               </p>
               <button
-                className="w-full bg-[#2c2418] text-[#f2ebe3] py-3 rounded-full hover:bg-[#3d3426] transition-colors"
+                onClick={goToCheckout}
+                className="w-full bg-[#c67a3c] text-white py-3 rounded-full hover:bg-[#b06a2e] transition-colors"
                 style={{ fontFamily: "Inter, sans-serif", fontSize: "12px", fontWeight: 500, letterSpacing: "0.15em" }}
               >
                 PROCEED TO CHECKOUT

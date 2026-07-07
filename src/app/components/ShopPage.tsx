@@ -1,161 +1,10 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { ShoppingBag, Filter } from "lucide-react";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 import { useCart } from "../context/CartContext";
+import { products, formatPrice, Product } from "../data/products";
 import { toast } from "sonner";
-
-// All products from all categories
-const allProducts = [
-  // Lamps
-  {
-    id: 1,
-    name: "Arc Floor Lamp",
-    price: "$249",
-    category: "Lamps",
-    style: "Modern",
-    image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=500&q=80",
-  },
-  {
-    id: 2,
-    name: "Tripod Table Lamp",
-    price: "$189",
-    category: "Lamps",
-    style: "Classic",
-    image: "https://images.unsplash.com/photo-1541140134513-85a161dc4a00?w=500&q=80",
-  },
-  {
-    id: 3,
-    name: "Sputnik Chandelier",
-    price: "$399",
-    category: "Lamps",
-    style: "Vintage",
-    image: "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?w=500&q=80",
-  },
-  {
-    id: 4,
-    name: "Brass Desk Lamp",
-    price: "$159",
-    category: "Lamps",
-    style: "Classic",
-    image: "https://images.unsplash.com/photo-1524484485831-a92ffc0de03f?w=500&q=80",
-  },
-  // Plants
-  {
-    id: 5,
-    name: "Terracotta Planter",
-    price: "$45",
-    category: "Plants",
-    style: "Planters",
-    image: "https://images.unsplash.com/photo-1485955900006-10f4d324d411?w=500&q=80",
-  },
-  {
-    id: 6,
-    name: "Ceramic Pot Set",
-    price: "$79",
-    category: "Plants",
-    style: "Planters",
-    image: "https://images.unsplash.com/photo-1591958911259-bee2b5580a57?w=500&q=80",
-  },
-  {
-    id: 7,
-    name: "Wire Plant Stand",
-    price: "$89",
-    category: "Plants",
-    style: "Stands",
-    image: "https://images.unsplash.com/photo-1545241047-6083a3684587?w=500&q=80",
-  },
-  {
-    id: 8,
-    name: "Floating Shelf",
-    price: "$65",
-    category: "Plants",
-    style: "Shelves",
-    image: "https://images.unsplash.com/photo-1616464916567-a56f6e9e0497?w=500&q=80",
-  },
-  // Letters
-  {
-    id: 9,
-    name: "Letter 'H' - Playfair",
-    price: "$35",
-    category: "Letters",
-    style: "Playfair",
-    image: "https://images.unsplash.com/photo-1604871000636-074fa5117945?w=500&q=80",
-  },
-  {
-    id: 10,
-    name: "Letter 'O' - Bodoni",
-    price: "$35",
-    category: "Letters",
-    style: "Bodoni",
-    image: "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?w=500&q=80",
-  },
-  {
-    id: 11,
-    name: "Letter 'M' - Futura",
-    price: "$35",
-    category: "Letters",
-    style: "Futura",
-    image: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=500&q=80",
-  },
-  {
-    id: 12,
-    name: "Letter 'E' - Playfair",
-    price: "$35",
-    category: "Letters",
-    style: "Playfair",
-    image: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=500&q=80",
-  },
-  // Cool Objects
-  {
-    id: 13,
-    name: "8-Ball Rug",
-    price: "$149",
-    category: "Cool Objects",
-    style: "Playful",
-    image: "https://images.unsplash.com/photo-1759173084016-08b0fffd377c?w=500&q=80",
-  },
-  {
-    id: 14,
-    name: "Neon Sign Art",
-    price: "$199",
-    category: "Cool Objects",
-    style: "Modern",
-    image: "https://images.unsplash.com/photo-1766329146400-662caf5d1161?w=500&q=80",
-  },
-  {
-    id: 15,
-    name: "Vintage Rotary Phone",
-    price: "$125",
-    category: "Cool Objects",
-    style: "Retro",
-    image: "https://images.unsplash.com/photo-1694537664637-45b5d278dccc?w=500&q=80",
-  },
-  {
-    id: 16,
-    name: "Geometric Mirror",
-    price: "$179",
-    category: "Cool Objects",
-    style: "Contemporary",
-    image: "https://images.unsplash.com/photo-1760047578358-bffbd05b3390?w=500&q=80",
-  },
-  {
-    id: 17,
-    name: "Vintage Turntable",
-    price: "$299",
-    category: "Cool Objects",
-    style: "Classic",
-    image: "https://images.unsplash.com/photo-1698074890098-63d01b33ccfd?w=500&q=80",
-  },
-  {
-    id: 18,
-    name: "Abstract Wall Clock",
-    price: "$89",
-    category: "Cool Objects",
-    style: "Artistic",
-    image: "https://images.unsplash.com/photo-1764930680939-bfed8542e40c?w=500&q=80",
-  },
-];
 
 const categories = ["All", "Lamps", "Plants", "Letters", "Cool Objects"];
 
@@ -167,11 +16,11 @@ export function ShopPage() {
   );
   const { addItem } = useCart();
 
-  const handleAddToCart = (product: typeof allProducts[0]) => {
+  const handleAddToCart = (product: Product) => {
     addItem({
       id: `product-${product.id}`,
       name: product.name,
-      price: parseFloat(product.price.replace("$", "")),
+      price: product.price,
       image: product.image,
       category: product.category,
     });
@@ -182,8 +31,8 @@ export function ShopPage() {
 
   const filteredProducts =
     activeCategory === "All"
-      ? allProducts
-      : allProducts.filter((p) => p.category === activeCategory);
+      ? products
+      : products.filter((p) => p.category === activeCategory);
 
   return (
     <>
@@ -257,7 +106,7 @@ export function ShopPage() {
       <section className="px-6 md:px-12 lg:px-16 pb-16 md:pb-24">
         <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 md:gap-6">
           {filteredProducts.map((product) => (
-            <div key={product.id} className="group cursor-pointer">
+            <Link key={product.id} to={`/product/${product.id}`} className="group cursor-pointer block">
               <div className="rounded-2xl overflow-hidden aspect-square relative bg-[#e8ddd1] mb-3 md:mb-4">
                 <ImageWithFallback
                   src={product.image}
@@ -265,7 +114,11 @@ export function ShopPage() {
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
                 <button
-                  onClick={() => handleAddToCart(product)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleAddToCart(product);
+                  }}
                   aria-label={`Add ${product.name} to cart`}
                   className="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-[#f2ebe3]/90 text-[#2c2418] flex items-center justify-center transition-all hover:bg-[#c67a3c] hover:text-white md:opacity-0 md:group-hover:opacity-100"
                 >
@@ -297,10 +150,10 @@ export function ShopPage() {
                   className="text-[#c67a3c] shrink-0"
                   style={{ fontFamily: "Inter, sans-serif", fontSize: "14px", fontWeight: 500 }}
                 >
-                  {product.price}
+                  {formatPrice(product.price)}
                 </span>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
 
